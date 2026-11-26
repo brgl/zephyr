@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: GPIO-controlled vibration motor
+
+description: |
+  Vibration motor, typically an eccentric rotating mass (ERM) motor, switched
+  on and off by a GPIO line, for example through a transistor. There is no
+  intensity or waveform control: haptics_start_output() turns the motor on and
+  haptics_stop_output() turns it off.
+
+  Example:
+
+    vibrator {
+      compatible = "gpio-vibrator";
+      enable-gpios = <&gpioa 8 GPIO_ACTIVE_HIGH>;
+    };
+
+compatible: "gpio-vibrator"
+
+include: base.yaml
+
+properties:
+  enable-gpios:
+    type: phandle-array
+    required: true
+    description: |
+      GPIO line switching the motor. The active level turns the motor on.
+
+  vcc-supply:
+    type: phandle
+    description: |
+      Regulator powering the motor. It is enabled while the motor runs and
+      released when it stops.
