@@ -48,6 +48,9 @@ ZTEST_F(bq27220, test_init_waits_for_subcommand)
 {
 	const struct device *dev = fixture->dev;
 
+	/* Only DEVICE_NUMBER runs, the design capacity is already set */
+	bq27220_emul_set_reg16(fixture->emul, BQ27220_DESIGN_CAPACITY, 2100);
+
 	/* The response of the previous subcommand is still there for a few polls */
 	bq27220_emul_set_subcmd_delay(fixture->emul, 5);
 	zassert_ok(dev->ops.init(dev));
@@ -56,6 +59,54 @@ ZTEST_F(bq27220, test_init_waits_for_subcommand)
 	bq27220_emul_set_reg16(fixture->emul, BQ27220_MAC, 0x0002);
 	bq27220_emul_set_subcmd_delay(fixture->emul, UINT_MAX);
 	zassert_equal(dev->ops.init(dev), -ETIMEDOUT);
+}
+
+ZTEST_F(bq27220, test_init_sets_design_capacity)
+{
+	const struct device *dev = fixture->dev;
+	uint16_t status;
+
+	/* The emulator starts with the ROM defaults of 3000 mAh */
+	zassert_ok(dev->ops.init(dev));
+	zassert_equal(bq27220_emul_get_dm_writes(fixture->emul), 1);
+	zassert_equal(bq27220_emul_get_reg16(fixture->emul, BQ27220_DESIGN_CAPACITY), 2100);
+	zassert_equal(bq27220_emul_get_reg16(fixture->emul, BQ27220_FULL_CHARGE_CAPACITY), 2100);
+
+	status = bq27220_emul_get_reg16(fixture->emul, BQ27220_OPERATION_STATUS);
+	zassert_equal(status & BQ27220_OPERATION_STATUS_CFGUPDATE, 0, "Still in CONFIG UPDATE");
+}
+
+ZTEST_F(bq27220, test_init_waits_for_block_read)
+{
+	const struct device *dev = fixture->dev;
+
+	/* The block read started by the address would overwrite data written too early */
+	bq27220_emul_set_subcmd_delay(fixture->emul, 3);
+	zassert_ok(dev->ops.init(dev));
+	zassert_equal(bq27220_emul_get_dm_writes(fixture->emul), 1);
+	zassert_equal(bq27220_emul_get_reg16(fixture->emul, BQ27220_DESIGN_CAPACITY), 2100);
+}
+
+ZTEST_F(bq27220, test_init_keeps_matching_design_capacity)
+{
+	const struct device *dev = fixture->dev;
+
+	/* A learned full charge capacity must not be overwritten */
+	bq27220_emul_set_reg16(fixture->emul, BQ27220_DESIGN_CAPACITY, 2100);
+	bq27220_emul_set_reg16(fixture->emul, BQ27220_FULL_CHARGE_CAPACITY, 1980);
+	zassert_ok(dev->ops.init(dev));
+	zassert_equal(bq27220_emul_get_dm_writes(fixture->emul), 0);
+	zassert_equal(bq27220_emul_get_reg16(fixture->emul, BQ27220_FULL_CHARGE_CAPACITY), 1980);
+}
+
+ZTEST_F(bq27220, test_init_leaves_sealed_gauge)
+{
+	const struct device *dev = fixture->dev;
+
+	bq27220_emul_set_sealed(fixture->emul, true);
+	zassert_ok(dev->ops.init(dev));
+	zassert_equal(bq27220_emul_get_dm_writes(fixture->emul), 0);
+	zassert_equal(bq27220_emul_get_reg16(fixture->emul, BQ27220_DESIGN_CAPACITY), 3000);
 }
 
 ZTEST_F(bq27220, test_voltage_and_temperature)
