@@ -206,6 +206,7 @@ zephyr_udc0: &usb {
 	bq27220: fuel-gauge@55 {
 		compatible = "ti,bq27220";
 		reg = <0x55>;
+		charge-full-design-microamp-hours = <2100000>;
 	};
 
 	bq25896: charger@6b {
