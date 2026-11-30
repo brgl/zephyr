@@ -30,6 +30,8 @@
 #define BQ27220_DESIGN_CAPACITY       0x3C
 #define BQ27220_MAC                   0x3E
 #define BQ27220_MAC_DATA              0x40
+#define BQ27220_MAC_DATA_SUM          0x60
+#define BQ27220_MAC_DATA_LEN          0x61
 
 /* Highest command code used by the driver, plus the size of its value */
 #define BQ27220_NUM_REGS 0x80
@@ -37,8 +39,22 @@
 /* BatteryStatus() bits */
 #define BQ27220_BATTERY_STATUS_BATTPRES BIT(3)
 
+/* OperationStatus() bits */
+#define BQ27220_OPERATION_STATUS_SEC_MASK   GENMASK(2, 1)
+#define BQ27220_OPERATION_STATUS_SEC_SEALED 0x3
+#define BQ27220_OPERATION_STATUS_CFGUPDATE  BIT(10)
+
 /* Control() subcommands */
-#define BQ27220_SUBCMD_DEVICE_NUMBER 0x0001
+#define BQ27220_SUBCMD_DEVICE_NUMBER          0x0001
+#define BQ27220_SUBCMD_ENTER_CFG_UPDATE       0x0090
+#define BQ27220_SUBCMD_EXIT_CFG_UPDATE_REINIT 0x0091
+
+/* Data memory of CEDV profile 1 (SLUUBD4A, table 3-2), values are big endian */
+#define BQ27220_DM_FULL_CHARGE_CAPACITY 0x929D
+#define BQ27220_DM_DESIGN_CAPACITY      0x929F
+
+/* The block length written to MACDataLen() counts the subcommand and the checksum as well */
+#define BQ27220_MAC_DATA_LEN_EXTRA 4
 
 /* Value returned by DEVICE_NUMBER */
 #define BQ27220_DEVICE_NUMBER 0x0220

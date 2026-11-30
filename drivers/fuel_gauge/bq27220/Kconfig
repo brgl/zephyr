@@ -16,5 +16,5 @@ config EMUL_BQ27220
 	depends on EMUL
 	depends on FUEL_GAUGE_BQ27220
 	help
-	  Emulate the standard commands of the BQ27220 so that the driver can
-	  be tested without hardware.
+	  Emulate the standard commands and the design capacity update of the
+	  BQ27220 so that the driver can be tested without hardware.
