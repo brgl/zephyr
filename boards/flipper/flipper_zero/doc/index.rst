@@ -79,6 +79,14 @@ The system clock is driven directly by the 32 MHz external crystal (HSE). The
 32.768 kHz crystal (LSE) clocks the RTC and LPTIM1, which is used as the system
 timer.
 
+Flash Partitions
+================
+
+The radio stack shipped with the Flipper Zero occupies the flash from
+0x080d7000, so Zephyr uses the 860 KiB below it: 796 KiB hold the application
+and the 64 KiB ``storage_partition`` at 0x080c7000 is available to file systems
+or the settings subsystem.
+
 Serial Port
 ===========
 

@@ -14,3 +14,6 @@ CONFIG_ARM_MPU=y
 
 # Enable HW stack protection
 CONFIG_HW_STACK_PROTECTION=y
+
+# Link into the code partition, below the storage partition
+CONFIG_USE_DT_CODE_PARTITION=y
