@@ -285,3 +285,12 @@ zephyr_udc0: &usb {
 &vbat {
 	status = "okay";
 };
+
+/*
+ * The radio stack shipped with the Flipper Zero starts at 0x080d7000 (SFSA page 215), so
+ * the radio core takes 164 KiB of the flash, more than the 148 KiB the SoC dtsi leaves it.
+ */
+&flash0 {
+	reg = <0x08000000 DT_SIZE_K(860)>;
+	ranges = <0 0x8000000 DT_SIZE_K(860)>;
+};
